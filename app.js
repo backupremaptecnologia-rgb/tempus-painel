@@ -80,6 +80,8 @@ async function carregar(forcar = false) {
     st.ultimaCarga = Date.now()
   } catch (e) {
     st.erroCarga = e.message
+    // Token recusado sem dados na tela: vai direto para Configurações, para trocar o token.
+    if ((e.status === 401 || e.status === 404) && !st.doc) st.tela = 'config'
   }
   try {
     const r = await gh(arquivo('status.json'), { etag: forcar ? '' : st.statusEtag })
@@ -172,6 +174,7 @@ function publicacao(e) {
 // ------------------------------------------------------------------ telas
 function desenhar() {
   if (!st.cfg) return telaConfig(true)
+  if (st.tela === 'config') return telaConfig(false)
   if (!st.doc) {
     $app.innerHTML = casca('Tempus Licenças', `<div class="vazio">${st.erroCarga ? `<p class="erro-texto">${esc(st.erroCarga)}</p><button class="btn" data-a="recarregar">Tentar de novo</button> <button class="btn sec" data-a="config">Configurações</button>` : '<div class="girando"></div><p>Carregando…</p>'}</div>`)
     return
@@ -179,7 +182,6 @@ function desenhar() {
   if (st.tela === 'detalhe' && st.doc.escritorios[st.id]) return telaDetalhe()
   if (st.tela === 'form') return telaForm()
   if (st.tela === 'precos') return telaPrecos()
-  if (st.tela === 'config') return telaConfig(false)
   st.tela = 'lista'
   telaLista()
 }
@@ -441,6 +443,7 @@ function telaConfig(primeira) {
   $app.innerHTML = casca(primeira ? 'Configurar este aparelho' : 'Configurações', `
     <form id="cfg" class="form cartao">
       ${primeira ? '<p>Faça isto uma vez em cada aparelho. Veja o passo a passo no guia que acompanha o painel.</p>' : ''}
+      ${!primeira && st.erroCarga ? `<div class="faixa erro">${esc(st.erroCarga)}</div>` : ''}
       <label>Nome deste aparelho<input name="aparelho" required placeholder="ex.: iPhone do Saigom" value="${esc(c.aparelho)}"></label>
       <label>Repositório de dados<input name="repo" required placeholder="dono/tempus-licencas-dados" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(c.repo)}"></label>
       <label>Token deste aparelho <small>${c.token ? 'deixe vazio para manter o atual' : 'fine-grained, só o repositório de dados'}</small><input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."></label>
@@ -512,6 +515,7 @@ const acoes = {
     st.form = null
     st.tela = voltaAoDetalhe ? 'detalhe' : 'lista'
     desenhar()
+    if (!st.doc) carregar(true)
   },
   filtro: (el) => { st.filtro = el.dataset.f; desenhar() },
   abrir: (el) => { st.id = el.dataset.id; st.tela = 'detalhe'; desenhar(); window.scrollTo(0, 0) },
@@ -596,6 +600,11 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) carregar() })
 window.addEventListener('online', () => carregar())
 
+function verEndereco() {
+  if (location.hash === '#reconfigurar' && st.cfg) { st.tela = 'config'; history.replaceState(null, '', location.pathname); desenhar() }
+}
+window.addEventListener('hashchange', verEndereco)
+verEndereco()
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {})
 desenhar()
 carregar(true)

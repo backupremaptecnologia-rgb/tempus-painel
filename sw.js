@@ -1,6 +1,6 @@
 // Service worker mínimo: deixa o painel instalável e abre a tela sem internet.
 // NUNCA guarda respostas do GitHub (dados e token): só os arquivos da própria tela, sempre buscando a versão nova primeiro.
-const CACHE = 'tempus-painel-v1'
+const CACHE = 'tempus-painel-v2'
 const ARQUIVOS = ['./', 'index.html', 'app.js', 'regras.js', 'estilo.css', 'icone.svg', 'manifest.webmanifest']
 
 self.addEventListener('install', (ev) => {
