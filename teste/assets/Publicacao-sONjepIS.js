@@ -1,0 +1,1 @@
+import{C as e,z as t}from"./painel-Bbhv957h.js";import"./util-B5HXQ6gm.js";import{n}from"./Telas-CS1ZbUlI.js";t();var r=e();function i(){return(0,r.jsx)(n,{})}export{i as default};
