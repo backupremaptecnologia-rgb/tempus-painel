@@ -1,1 +1,0 @@
-import{j as e,k as t}from"./painel-DAQgdPJB.js";async function n(e,n=`Copiado.`){try{await navigator.clipboard.writeText(e)}catch{let t=document.createElement(`textarea`);t.value=e,t.style.position=`fixed`,t.style.opacity=`0`,document.body.appendChild(t),t.select();try{document.execCommand(`copy`)}catch{}t.remove()}t(n,`ok`)}var r=()=>e(`__pendencia`);export{n,r as t};
